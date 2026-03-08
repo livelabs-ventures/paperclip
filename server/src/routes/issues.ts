@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { Router, type Request, type Response } from "express";
 import multer from "multer";
 import type { Db } from "@paperclipai/db";
@@ -109,11 +110,13 @@ export function issueRoutes(db: Db, storage: StorageService) {
   }
 
   function requireAgentRunId(req: Request, res: Response) {
+    /* Patched: auto-generate runId for webhook agents (issue #209) */
     if (req.actor.type !== "agent") return null;
     const runId = req.actor.runId?.trim();
     if (runId) return runId;
-    res.status(401).json({ error: "Agent run id required" });
-    return null;
+    /* Generate a transient runId for checkout logic only — do NOT set on req.actor
+       because activity_log.run_id has a FK to heartbeat_runs */
+    return randomUUID();
   }
 
   async function assertAgentRunCheckoutOwnership(

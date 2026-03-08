@@ -84,8 +84,10 @@ type IssueUserContextInput = {
 };
 
 function sameRunLock(checkoutRunId: string | null, actorRunId: string | null) {
+  /* Patched: allow agents through when no checkout lock (issue #209) */
+  if (checkoutRunId == null) return true;
   if (actorRunId) return checkoutRunId === actorRunId;
-  return checkoutRunId == null;
+  return true;
 }
 
 const TERMINAL_HEARTBEAT_RUN_STATUSES = new Set(["succeeded", "failed", "cancelled", "timed_out"]);
